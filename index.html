@@ -1470,7 +1470,6 @@ const FT_CMDS = ["instrument", "hold", "set_duration", "reset_duration", "speed"
   "sweep", "dac", "offset", "slide_up", "slide_down", "vol_slide", "note_cut",
   "retrigger", "dpcm_pitch", "note_release", "linear_counter", "groove", "delayed_volume", "transpose"];
 const FT_NO_PARAM = new Set(["hold", "reset_duration", "clear", "reset_pitch"]);
-const FT_TWO_PARAMS = new Set(["offset", "retrigger"]);
 
 function ftVolume(col, seq) {
   if (!col || !seq) return 0;
@@ -1544,7 +1543,6 @@ function ftPlay(b, maxFrames, followLoop = false) {
         else if (v >= 0x80) {
           const name = FT_CMDS[v - 0x80] || "unknown";
           const p = FT_NO_PARAM.has(name) ? null : b[st.pos++];
-          if (FT_TWO_PARAMS.has(name)) st.pos++;
           if (skip && name !== "set_duration" && name !== "reset_duration") continue;
           switch (name) {
             case "instrument": st.inst = p >> 1; break;
@@ -1710,7 +1708,6 @@ function volumeBytes(b) {
         const name = FT_CMDS[c - 0x80];
         if (name === "set_duration") fixed = b[o]; else if (name === "reset_duration") fixed = null;
         if (!FT_NO_PARAM.has(name)) o++;
-        if (FT_TWO_PARAMS.has(name)) o++;
       } else if (c < 0x80) { row += (fixed === null ? b[o++] : fixed) + 1; }
     }
   }
